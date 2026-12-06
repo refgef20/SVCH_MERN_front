@@ -1,5 +1,4 @@
 import Appoint from "../components/App&Orders/Apponts";
-import Orders from "../components/App&Orders/Orders";
 import "../components/App&Orders/app&ord.css";
 
 const AppoinOrders = () => {
@@ -15,7 +14,6 @@ const AppoinOrders = () => {
     >
       <h2>Мои записи и заказы</h2>
       <Appoint />
-      <Orders />
     </div>
   );
 };

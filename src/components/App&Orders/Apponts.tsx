@@ -5,40 +5,28 @@ import { AppDispatch, RootState } from "../../store";
 import { useEffect } from "react";
 import "./app&ord.css";
 import axios from "axios";
-import upTok from "../../updateTokenFunc";
-import { changeToken } from "../../slices/UserSlice";
 
 const Appoint = () => {
-  const token = useSelector((state: RootState) => state.user.accessToken);
   const dispatch = useDispatch();
 
   const [appoints, setApps] = useState<AppointmentsMastFav[]>([]);
   useEffect(() => {
-    async function fetchGet(token: string) {
+    async function fetchGet() {
       try {
         const apps = await axios.get(
           `http://localhost:5000/api/user/appointsFavMast`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-            withCredentials: true,
-          },
         );
         const res = apps.data;
         setApps(res);
       } catch (err: any) {
         if (err.response && err.response.data) {
           console.error("Ошибка бека:", err);
-          if (err.status == 422) {
-            const newTok = await upTok();
-            dispatch(changeToken(newTok.token));
-            fetchGet(newTok.token);
-          }
         } else {
           console.error("Ошибка сети:", err.message);
         }
       }
     }
-    fetchGet(token);
+    fetchGet();
   }, []);
 
   async function delApp(id: number, token: string) {
@@ -58,10 +46,6 @@ const Appoint = () => {
       setApps(appoints.data);
     } catch (err: any) {
       if (err.response && err.response.data) {
-        if (err.status == 422) {
-          const newTok = await upTok();
-          dispatch(changeToken(newTok.token));
-        }
       }
     }
   }
@@ -90,8 +74,6 @@ const Appoint = () => {
             <button
               onClick={() => {
                 const id = appoint.id;
-
-                delApp(id, token);
               }}
               className="btn-cancel"
             >

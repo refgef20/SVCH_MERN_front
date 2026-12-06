@@ -19,11 +19,8 @@ import { useEffect, useState } from "react";
 import { Appointments } from "./IAppoints";
 import { Favor } from "./IFavor";
 import { Master } from "../Masters/IMaster";
-import upTok from "../../updateTokenFunc";
-import { changeToken } from "../../slices/UserSlice";
 
 const DescFavor = () => {
-  const token = useSelector((state: RootState) => state.user.accessToken);
   const { t, i18n } = useTranslation();
   const [services, setServices] = useState<Favor[]>([]);
   const [masters, setMasters] = useState<Master[]>([]);
@@ -60,8 +57,8 @@ const DescFavor = () => {
     if (!activeSign || !serviceTitle) return;
 
     async function getMasters() {
-      const res = await axios.get("http://localhost:5000/api/master", {
-        params: { search: serviceTitle },
+      const res = await axios.get("http://localhost:5001/api/master", {
+        params: { find: serviceTitle },
       });
       setMasters(res.data.rows);
     }
@@ -75,32 +72,18 @@ const DescFavor = () => {
     }));
   }
 
-  async function postAppoint(token: string) {
+  async function postAppoint() {
     setLoad(true);
     try {
-      await axios.post(
-        "http://localhost:5000/api/appointment",
-        {
-          ...appoint,
-          ServiceId: appoint.FavorId,
-        },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-          withCredentials: true,
-        },
-      );
+      await axios.post("http://localhost:5001/api/appointment", {
+        ...appoint,
+        ServiceId: appoint.FavorId,
+      });
       alert("Запись успешно отправлена!");
       setActive(false);
     } catch (error: any) {
-      // console.error(error);
-      // alert("Не удалось отправить запись");
       if (error.response && error.response.data) {
         console.error("Ошибка бека", error);
-        if (error.status == 422) {
-          const newtok = await upTok();
-          dispatch(changeToken(newtok.token));
-          postAppoint(newtok.token);
-        }
       }
     } finally {
       setLoad(false);
@@ -252,7 +235,7 @@ const DescFavor = () => {
             }}
             onSubmit={(e) => {
               e.preventDefault();
-              postAppoint(token);
+              postAppoint();
             }}
           >
             <Box>
