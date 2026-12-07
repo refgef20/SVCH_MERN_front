@@ -19,8 +19,9 @@ import { useEffect, useState } from "react";
 import { Appointments } from "./IAppoints";
 import { Favor } from "./IFavor";
 import { Master } from "../Masters/IMaster";
+import { setUserId } from "../../slices/UserSlice";
 
-interface User {
+export interface User {
   _id: string;
   name: string;
   phone: string;
@@ -28,6 +29,8 @@ interface User {
 }
 
 const DescFavor = () => {
+  const userId = useSelector((state: RootState) => state.infoUser._id);
+  const dispatch = useDispatch();
   const { t, i18n } = useTranslation();
   const [services, setServices] = useState<Favor[]>([]);
   const [masters, setMasters] = useState<Master[]>([]);
@@ -98,12 +101,60 @@ const DescFavor = () => {
     }));
   }
 
+  const [errors, setErrors] = useState<{
+    data?: string;
+    name?: string;
+    phone?: string;
+    master?: string;
+  }>({});
+
+  function validateForm() {
+    const newErrors: typeof errors = {};
+    const today = new Date().toISOString().split("T")[0];
+
+    if (!appoint.data) {
+      newErrors.data = "Выберите дату записи";
+    } else if (appoint.data < today) {
+      newErrors.data = "Нельзя записаться на прошедшую дату";
+    }
+
+    if (!user.name.trim()) {
+      newErrors.name = "Введите имя";
+    } else if (user.name.trim().length < 2) {
+      newErrors.name = "Имя должно содержать минимум 2 символа";
+    }
+
+    const cleanPhone = user.phone.replace(/[\s\-()]/g, "");
+    if (!cleanPhone) {
+      newErrors.phone = "Введите номер телефона";
+    } else if (!/^(\+375|\+7|8)\d{9,10}$/.test(cleanPhone)) {
+      newErrors.phone = "Некорректный формат номера";
+    }
+
+    if (!appoint.master) {
+      newErrors.master = "Выберите мастера";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  }
+
   async function postAppoint() {
+    if (!validateForm()) return;
+
+    if (!users[0]?._id) {
+      setErrors((prev) => ({
+        ...prev,
+        name: "Пользователь с таким именем и телефоном не найден",
+      }));
+      return;
+    }
     setLoad(true);
     console.log(users[0]?._id);
     console.log(appoint.servise);
     console.log(appoint.master);
     console.log(appoint.data);
+    dispatch(setUserId(users[0]?._id));
 
     try {
       const response = await axios.post(
@@ -287,29 +338,41 @@ const DescFavor = () => {
                 value={appoint.data || ""}
                 name="data"
                 type="date"
+                min={new Date().toISOString().split("T")[0]}
                 required
                 onChange={(e) => {
                   handleChange(e.target.name, e.target.value);
+                  setErrors((prev) => ({ ...prev, data: undefined }));
                 }}
                 sx={{
                   width: "100%",
                   bgcolor: "#1a1a1a",
-                  border: "1px solid rgba(255,255,255,0.15)",
                   borderRadius: 2,
                   p: 1.5,
+                  border: errors.data
+                    ? "1px solid #ff4d4f"
+                    : "1px solid rgba(255,255,255,0.15)",
                   color: "#fff",
                   outline: "none",
                   colorScheme: "dark",
                   "&:focus": { borderColor: "#930270" },
                 }}
               />
+              {errors.data && (
+                <Typography
+                  variant="caption"
+                  sx={{ color: "#ff4d4f", mt: 0.5, display: "block" }}
+                >
+                  {errors.data}
+                </Typography>
+              )}
             </Box>
             <Box>
               <Typography
                 variant="caption"
                 sx={{ color: "rgba(255,255,255,0.7)", display: "block", mb: 1 }}
               >
-                Номер пользователя
+                Имя пользователя
               </Typography>
               <Box
                 component="input"
@@ -317,17 +380,16 @@ const DescFavor = () => {
                 name="name"
                 required
                 onChange={(e) => {
-                  const nameUs = e.target.name;
-                  const nameVal = e.target.value;
-                  setUser((prev) => ({
-                    ...prev,
-                    [nameUs]: nameVal,
-                  }));
+                  const { name, value } = e.target;
+                  setUser((prev) => ({ ...prev, [name]: value }));
+                  setErrors((prev) => ({ ...prev, name: undefined }));
                 }}
                 sx={{
                   width: "100%",
                   bgcolor: "#1a1a1a",
-                  border: "1px solid rgba(255,255,255,0.15)",
+                  border: errors.phone
+                    ? "1px solid #ff4d4f"
+                    : "1px solid rgba(255,255,255,0.15)",
                   borderRadius: 2,
                   p: 1.5,
                   color: "#fff",
@@ -336,6 +398,14 @@ const DescFavor = () => {
                   "&:focus": { borderColor: "#930270" },
                 }}
               />
+              {errors.name && (
+                <Typography
+                  variant="caption"
+                  sx={{ color: "#ff4d4f", mt: 0.5, display: "block" }}
+                >
+                  {errors.name}
+                </Typography>
+              )}
             </Box>
             <Box>
               <Typography
@@ -350,17 +420,16 @@ const DescFavor = () => {
                 name="phone"
                 required
                 onChange={(e) => {
-                  const phoneUs = e.target.name;
-                  const phoneVal = e.target.value;
-                  setUser((prev) => ({
-                    ...prev,
-                    [phoneUs]: phoneVal,
-                  }));
+                  const { name, value } = e.target;
+                  setUser((prev) => ({ ...prev, [name]: value }));
+                  setErrors((prev) => ({ ...prev, phone: undefined }));
                 }}
                 sx={{
                   width: "100%",
                   bgcolor: "#1a1a1a",
-                  border: "1px solid rgba(255,255,255,0.15)",
+                  border: errors.phone
+                    ? "1px solid #ff4d4f"
+                    : "1px solid rgba(255,255,255,0.15)",
                   borderRadius: 2,
                   p: 1.5,
                   color: "#fff",
@@ -369,6 +438,14 @@ const DescFavor = () => {
                   "&:focus": { borderColor: "#930270" },
                 }}
               />
+              {errors.phone && (
+                <Typography
+                  variant="caption"
+                  sx={{ color: "#ff4d4f", mt: 0.5, display: "block" }}
+                >
+                  {errors.phone}
+                </Typography>
+              )}
             </Box>
             <Box>
               <Typography
@@ -381,11 +458,16 @@ const DescFavor = () => {
                 component="select"
                 required
                 value={appoint.master}
-                onChange={(e) => handleChange("master", e.target.value)}
+                onChange={(e) => {
+                  handleChange("master", e.target.value);
+                  setErrors((prev) => ({ ...prev, master: undefined }));
+                }}
                 sx={{
                   width: "100%",
                   bgcolor: "#1a1a1a",
-                  border: "1px solid rgba(255,255,255,0.15)",
+                  border: errors.master
+                    ? "1px solid #ff4d4f"
+                    : "1px solid rgba(255,255,255,0.15)",
                   borderRadius: 2,
                   p: 1.5,
                   color: "#fff",
@@ -408,6 +490,14 @@ const DescFavor = () => {
                   </option>
                 ))}
               </Box>
+              {errors.master && (
+                <Typography
+                  variant="caption"
+                  sx={{ color: "#ff4d4f", mt: 0.5, display: "block" }}
+                >
+                  {errors.master}
+                </Typography>
+              )}
             </Box>
             <Button
               type="submit"

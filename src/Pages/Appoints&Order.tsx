@@ -1,10 +1,10 @@
+import axios from "axios";
 import Appoint from "../components/App&Orders/Apponts";
 import "../components/App&Orders/app&ord.css";
 
 const AppoinOrders = () => {
   return (
     <div
-      className="orders-container"
       style={{
         padding: "40px 20px",
         maxWidth: "1200px",
@@ -12,7 +12,8 @@ const AppoinOrders = () => {
         color: "#fff",
       }}
     >
-      <h2>Мои записи и заказы</h2>
+      <h2>Мои записи</h2>
+
       <Appoint />
     </div>
   );

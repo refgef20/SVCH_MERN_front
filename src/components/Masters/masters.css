@@ -107,7 +107,7 @@ body {
 .container-review-master {
   display: flex;
   padding: 1.875rem 1.875rem 2rem 1.875rem;
-  align-items: flex-start;
+  width: 100%;
   gap: 0.625rem;
   background: var(--color-bg-deep);
 }
@@ -119,7 +119,6 @@ body {
 }
 .name-and-who {
   display: flex;
-  width: 10rem;
   flex-direction: column;
   align-items: flex-start;
   gap: 1rem;

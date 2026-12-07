@@ -17,14 +17,14 @@ const Masters = () => {
   useEffect(() => {
     async function fetchMasters(page: number, limit: number) {
       const masters = await axios.get(
-        `  http://localhost:5000/api/master?page=${page}&limit=${limit}`,
+        `  http://localhost:5001/api/master?page=${page}&limit=${limit}`,
       );
-      setMast(masters.data.rows);
+      setMast(masters.data);
     }
     fetchMasters(page, limit);
     async function MastersAll() {
-      const mastersG = await axios.get(`http://localhost:5000/api/master`);
-      setMaster(mastersG.data.rows);
+      const mastersG = await axios.get(`http://localhost:5001/api/master`);
+      setMaster(mastersG.data);
     }
     MastersAll();
     console.log(masters[0]);
@@ -57,7 +57,7 @@ const Masters = () => {
                 onClick={() => {
                   setSelmaster(master);
                 }}
-                key={master.id}
+                key={master._id}
                 className="card"
               >
                 <img src={master.photo} alt="" />
@@ -68,7 +68,7 @@ const Masters = () => {
                       <div className="who">
                         <p className="item-who">{master.specialization}</p>
                         <p className="item-who">
-                          Опыт работы: {master.experience}
+                          Опыт работы: {master.expirience}
                         </p>
 
                         <p
@@ -128,15 +128,10 @@ const Masters = () => {
                 <span className="modal-rating">★ {selMaster.rating}</span>
               </div>
 
-              <p className="modal-qualification">{selMaster.qualification}</p>
+              <p className="modal-qualification">{selMaster.description}</p>
               <p className="modal-category">{selMaster.specialization}</p>
 
-              <p className="modal-description">{selMaster.description}</p>
-
               <div className="modal-footer">
-                <span className="modal-price">
-                  {i18n.language == "ru" ? "от" : "from"} {selMaster.price} ₽
-                </span>
                 <button className="modal-book-btn">
                   {i18n.language == "ru" ? "Записаться" : "Sign up"}
                 </button>

@@ -194,3 +194,10 @@ h2 {
   background-color: var(--color-accent);
   border-color: var(--color-accent);
 }
+.orders-container {
+  display: flex;
+  flex-direction: row;
+  gap: var(--gap-small);
+  padding-bottom: 2rem;
+  align-items: center;
+}

@@ -4,7 +4,7 @@ export interface Master {
   _id: string;
   name: string;
   specialization: string;
-  experience: string;
+  expirience: string;
   phone: string;
   photo: string;
   rating: string;
