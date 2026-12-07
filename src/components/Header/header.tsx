@@ -8,9 +8,6 @@ import { RootState } from "../../store";
 import axios from "axios";
 
 const Header = () => {
-  const dispatch = useDispatch();
-  const navig = useNavigate();
-
   const { t, i18n } = useTranslation();
   return (
     <header>

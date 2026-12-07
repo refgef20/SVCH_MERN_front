@@ -20,52 +20,78 @@ import { Appointments } from "./IAppoints";
 import { Favor } from "./IFavor";
 import { Master } from "../Masters/IMaster";
 
+interface User {
+  _id: string;
+  name: string;
+  phone: string;
+  role: string;
+}
+
 const DescFavor = () => {
   const { t, i18n } = useTranslation();
   const [services, setServices] = useState<Favor[]>([]);
   const [masters, setMasters] = useState<Master[]>([]);
+  const [user, setUser] = useState<User>({
+    _id: "",
+    name: "",
+    phone: "",
+    role: "user",
+  });
+  const [users, setUsers] = useState<User[]>([]);
   const activeCat = useSelector(
     (state: RootState) => state.catalServ.activeCat,
   );
-  const dispatch = useDispatch();
   const [activeSign, setActive] = useState(false);
   const [isLoad, setLoad] = useState(false);
   const [appoint, setAppoint] = useState<Appointments>({
-    date: "",
-    MasterId: NaN,
-    FavorId: NaN,
-    status: "создана",
+    data: "",
+    status: "подтверждено",
+    master: "",
+    servise: "",
+    user: "",
   });
-  const serviceTitle = services.find(
-    (service) => service.id === appoint.FavorId,
-  )?.title;
+  const serviceCategory = services.find(
+    (service) => service._id === appoint.servise,
+  )?.category;
 
   useEffect(() => {
     if (!activeCat) return;
 
     setServices([]);
     async function getServices() {
-      const res = await axios.get("http://localhost:5000/api/services", {
-        params: { search: activeCat },
+      const res = await axios.get("http://localhost:5001/api/service", {
+        params: { category: activeCat },
       });
-      setServices(res.data.rows);
+      setServices(res.data);
     }
     getServices();
   }, [activeCat]);
 
   useEffect(() => {
-    if (!activeSign || !serviceTitle) return;
+    if (!activeSign || !activeCat) return;
 
     async function getMasters() {
       const res = await axios.get("http://localhost:5001/api/master", {
-        params: { find: serviceTitle },
+        params: { specialization: activeCat },
       });
-      setMasters(res.data.rows);
+      setMasters(res.data);
     }
     getMasters();
-  }, [activeSign, serviceTitle]);
+  }, [activeSign, activeCat]);
 
-  function handleChange(name: string, value: string | number) {
+  useEffect(() => {
+    if (!activeSign || !serviceCategory) return;
+
+    async function getUsers() {
+      const res = await axios.get("http://localhost:5001/api/user", {
+        params: { name: user.name, phone: user.phone },
+      });
+      setUsers(res.data);
+    }
+    getUsers();
+  }, [activeSign, user.name, user.phone]);
+
+  function handleChange(name: string, value: string) {
     setAppoint((prev) => ({
       ...prev,
       [name]: value,
@@ -74,12 +100,23 @@ const DescFavor = () => {
 
   async function postAppoint() {
     setLoad(true);
+    console.log(users[0]?._id);
+    console.log(appoint.servise);
+    console.log(appoint.master);
+    console.log(appoint.data);
+
     try {
-      await axios.post("http://localhost:5001/api/appointment", {
-        ...appoint,
-        ServiceId: appoint.FavorId,
-      });
-      alert("Запись успешно отправлена!");
+      const response = await axios.post(
+        "http://localhost:5001/api/appointment",
+        {
+          ...appoint,
+          data: appoint.data.split("-").reverse().join("."),
+
+          user: users[0]?._id,
+        },
+      );
+
+      alert(response.data);
       setActive(false);
     } catch (error: any) {
       if (error.response && error.response.data) {
@@ -111,7 +148,7 @@ const DescFavor = () => {
         </Typography>
       </Box>
       {services?.map((service) => (
-        <Stack key={service.id} spacing={2} sx={{ mb: 4 }}>
+        <Stack key={service._id} spacing={2} sx={{ mb: 4 }}>
           <Box
             sx={{
               display: "flex",
@@ -138,8 +175,8 @@ const DescFavor = () => {
                   setMasters([]);
                   setAppoint((prev) => ({
                     ...prev,
-                    FavorId: service.id,
-                    MasterId: "",
+                    servise: service._id,
+                    master: "",
                   }));
                   setActive(true);
                 }}
@@ -243,16 +280,82 @@ const DescFavor = () => {
                 variant="caption"
                 sx={{ color: "rgba(255,255,255,0.7)", display: "block", mb: 1 }}
               >
-                Дата и время
+                Выберете дату
               </Typography>
               <Box
                 component="input"
-                value={appoint.date || ""}
-                name="date"
-                type="datetime-local"
+                value={appoint.data || ""}
+                name="data"
+                type="date"
                 required
                 onChange={(e) => {
                   handleChange(e.target.name, e.target.value);
+                }}
+                sx={{
+                  width: "100%",
+                  bgcolor: "#1a1a1a",
+                  border: "1px solid rgba(255,255,255,0.15)",
+                  borderRadius: 2,
+                  p: 1.5,
+                  color: "#fff",
+                  outline: "none",
+                  colorScheme: "dark",
+                  "&:focus": { borderColor: "#930270" },
+                }}
+              />
+            </Box>
+            <Box>
+              <Typography
+                variant="caption"
+                sx={{ color: "rgba(255,255,255,0.7)", display: "block", mb: 1 }}
+              >
+                Номер пользователя
+              </Typography>
+              <Box
+                component="input"
+                value={user.name || ""}
+                name="name"
+                required
+                onChange={(e) => {
+                  const nameUs = e.target.name;
+                  const nameVal = e.target.value;
+                  setUser((prev) => ({
+                    ...prev,
+                    [nameUs]: nameVal,
+                  }));
+                }}
+                sx={{
+                  width: "100%",
+                  bgcolor: "#1a1a1a",
+                  border: "1px solid rgba(255,255,255,0.15)",
+                  borderRadius: 2,
+                  p: 1.5,
+                  color: "#fff",
+                  outline: "none",
+                  colorScheme: "dark",
+                  "&:focus": { borderColor: "#930270" },
+                }}
+              />
+            </Box>
+            <Box>
+              <Typography
+                variant="caption"
+                sx={{ color: "rgba(255,255,255,0.7)", display: "block", mb: 1 }}
+              >
+                Номер пользователя
+              </Typography>
+              <Box
+                component="input"
+                value={user.phone || ""}
+                name="phone"
+                required
+                onChange={(e) => {
+                  const phoneUs = e.target.name;
+                  const phoneVal = e.target.value;
+                  setUser((prev) => ({
+                    ...prev,
+                    [phoneUs]: phoneVal,
+                  }));
                 }}
                 sx={{
                   width: "100%",
@@ -277,8 +380,8 @@ const DescFavor = () => {
               <Box
                 component="select"
                 required
-                value={appoint.MasterId}
-                onChange={(e) => handleChange("MasterId", e.target.value)}
+                value={appoint.master}
+                onChange={(e) => handleChange("master", e.target.value)}
                 sx={{
                   width: "100%",
                   bgcolor: "#1a1a1a",
@@ -300,7 +403,7 @@ const DescFavor = () => {
                 </option>
 
                 {masters?.map((master) => (
-                  <option key={master.id} value={master.id}>
+                  <option key={master._id} value={master._id}>
                     {master.name} ({master.specialization})
                   </option>
                 ))}

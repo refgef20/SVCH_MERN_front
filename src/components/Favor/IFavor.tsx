@@ -1,7 +1,7 @@
 export interface Favor {
-  id: number;
+  _id: string;
   title: string;
-
+  description: string;
   price: number;
   duration: number;
   photo: string;
