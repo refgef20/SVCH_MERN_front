@@ -1,58 +1,43 @@
-import "./favor.css";
-import "../../index.css";
-import Menu from "./Menu.tsx";
-import DescFavor from "./DescFavor.tsx";
-import { Container, Box, Typography, Divider, CardMedia } from "@mui/material";
+import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { Section, Title } from "../ui";
+import { media } from "../../styles/media";
+import photo from "../../assets/images/work3.jpg";
+import Menu from "./Menu";
+import DescFavor from "./DescFavor";
+
+const Services = styled.div`
+  display: grid;
+  gap: ${({ theme }) => theme.space.medium};
+  align-items: start;
+  grid-template-columns: minmax(11rem, 1fr) minmax(0, 2fr);
+  img {
+    display: none;
+  }
+  ${media.desktop} {
+    grid-template-columns: 1fr 2fr 1.1fr;
+    img {
+      display: block;
+      width: 100%;
+      border-radius: 12px;
+    }
+  }
+  ${media.mobile} {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
 
 const Favor = ({ favors }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   return (
-    <Box
-      component="section"
-      id="favor"
-      sx={{ bgcolor: "#111111", py: 8, color: "#fff" }}
-    >
-      <Container maxWidth="xl">
-        <Typography
-          variant="h3"
-          sx={{ mb: 5, textTransform: "uppercase", fontFamily: "Vera Humana" }}
-        >
-          {t("main.services_prices_title")}
-        </Typography>
-
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "flex-start",
-            gap: 4,
-            flexWrap: { xs: "wrap", md: "nowrap" },
-          }}
-        >
-          <Menu favors={favors} />
-
-          <Divider
-            orientation="vertical"
-            flexItem
-            sx={{ borderColor: "rgba(255, 255, 255, 0.1)" }}
-          />
-
-          <DescFavor favors={favors} />
-
-          <CardMedia
-            component="img"
-            image="src/assets/images/work3.jpg"
-            alt="Пример работы"
-            sx={{
-              maxWidth: 320,
-              borderRadius: 3,
-              display: { xs: "none", lg: "block" },
-              objectFit: "cover",
-            }}
-          />
-        </Box>
-      </Container>
-    </Box>
+    <Section id="favor" $alternate>
+      <Title>{t("main.services_prices_title")}</Title>
+      <Services>
+        <Menu favors={favors} />
+        <DescFavor />
+        <img src={photo} alt={t("main.our_works")} />
+      </Services>
+    </Section>
   );
 };
 

@@ -1,52 +1,53 @@
-import "./favor.css";
-import "../../index.css";
-import React, { Component, useEffect } from "react";
-import {
-  Box,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  Typography,
-} from "@mui/material";
+import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { setActive } from "../../slices/FavorSlice";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Favors } from "../../App";
-import { AppDispatch } from "../../store";
+import { RootState } from "../../store";
+import { Button } from "../ui";
+
+const Categories = styled.div`
+  display: grid;
+  gap: 0.6rem;
+`;
+
+const Category = styled(Button)`
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  text-align: left;
+  border-color: var(--border);
+  &::after {
+    content: "+";
+    font-size: 1.25rem;
+  }
+  &[aria-pressed="true"]::after {
+    content: "−";
+  }
+`;
 
 const Menu = ({ favors }: Favors) => {
-  const dispatch = useDispatch<AppDispatch>();
-  const { t, i18n } = useTranslation();
+  const dispatch = useDispatch();
+  const { t } = useTranslation();
+  const activeCat = useSelector(
+    (state: RootState) => state.catalServ.activeCat,
+  );
 
   return (
-    <Box sx={{ minWidth: 240 }}>
-      <List disablePadding>
-        {favors?.map((fav) => (
-          <ListItem key={t(fav.favor)} disablePadding sx={{ mb: 1 }}>
-            <ListItemButton
-              onClick={() => {
-                dispatch(setActive(t(fav.favor)));
-                console.log(t(fav.favor));
-              }}
-              sx={{
-                borderRadius: 2,
-                border: "1px solid rgba(255, 255, 255, 0.1)",
-                color: "#fff",
-                justifyContent: "space-between",
-                "&:hover": { bgcolor: "rgba(255, 255, 255, 0.05)" },
-              }}
-            >
-              <ListItemText primary={t(fav.favor)} />
-
-              <Typography sx={{ color: "#930270", fontWeight: "bold" }}>
-                +
-              </Typography>
-            </ListItemButton>
-          </ListItem>
-        ))}
-      </List>
-    </Box>
+    <Categories>
+      {favors.map((fav) => {
+        const active = activeCat === t(fav.favor);
+        return (
+          <Category
+            key={fav.favor}
+            aria-pressed={active}
+            $variant={active ? "accent" : "outline"}
+            onClick={() => dispatch(setActive(t(fav.favor)))}
+          >
+            {t(fav.favor)}
+          </Category>
+        );
+      })}
+    </Categories>
   );
 };
 

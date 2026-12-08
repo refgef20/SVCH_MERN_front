@@ -1,14 +1,37 @@
-import { useDispatch, useSelector } from "react-redux";
-import { useState } from "react";
-import { Appointments, AppointmentsMastFav } from "../Favor/IAppoints";
-import { AppDispatch, RootState } from "../../store";
-import { useEffect } from "react";
-import "./app&ord.css";
+import { useSelector } from "react-redux";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { AppointmentsMastFav } from "../Favor/IAppoints";
+import { RootState } from "../../store";
 import axios from "axios";
-import { Button } from "../ui";
+import styled from "styled-components";
+import { Button, Card } from "../ui";
+import { media } from "../../styles/media";
+
+const AppointmentCard = styled(Card)`
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+  small {
+    display: block;
+    color: var(--muted);
+  }
+  ${media.tablet} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  ${media.mobile} {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+const Group = styled.div`
+  margin-top: ${({ theme }) => theme.space.medium};
+`;
 
 const Appoint = () => {
-  const dispatch = useDispatch();
+  const { t } = useTranslation();
   const userId = useSelector((state: RootState) => state.infoUser._id);
 
   const [appoints, setApps] = useState<AppointmentsMastFav[]>([]);
@@ -31,14 +54,11 @@ const Appoint = () => {
     }
     if (userId) {
       fetchGet(userId);
-    } else {
-      alert("Пока записей нет");
     }
   }, [reload, userId]);
 
   async function UpdStat(id: string) {
     try {
-      console.log(id);
       const data = { status: "отменено" };
       const response = await axios.patch(
         `http://localhost:5001/api/appointment/${id}`,
@@ -75,81 +95,53 @@ const Appoint = () => {
     }
   }
   return (
-    <div className="section-block" style={{ marginBottom: "40px" }}>
-      <Button
-        variant="pill"
-        onClick={() => {
-          SortData();
-        }}
-      >
+    <>
+      <Button $variant="pill" disabled={!appoints.length} onClick={SortData}>
         Сортировать по дате
       </Button>
-      <h3 className="h3-zap">Подтверждённые услуги</h3>
-
-      {appoints.map(
-        (appoint) =>
-          appoint.status === "подтверждено" && (
-            <div key={appoint._id} className="order-card" style={{}}>
-              <div>
-                <p className="p-ied">Услуга</p>
-                <h4 style={{ fontSize: "18px", fontWeight: "600", margin: 0 }}>
-                  {appoint.servise?.title}
-                </h4>
-              </div>
-              <div>
-                <p className="p-ied">Мастер</p>
-                <p className="p-ed">{appoint.master?.name}</p>
-              </div>
-              <div>
-                <p className="p-ied">Дата и время</p>
-                <p className="p-ed">{appoint.data}</p>
-              </div>
-              <div>
-                <p className="p-ied">Пользователь</p>
-                <p className="p-ed">{appoint.user.name}</p>
-              </div>
-              <div>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    const id = appoint._id;
-                    console.log(id);
-                    UpdStat(id);
-                  }}
-                >
-                  Отменить
-                </Button>
-              </div>
-            </div>
-          ),
-      )}
-      <h3 className="h3-zap">Отменённые услуги</h3>
-      {appoints.map(
-        (appoint) =>
-          appoint.status === "отменено" && (
-            <div key={appoint._id} className="order-card" style={{}}>
-              <div>
-                <p className="p-ied">Услуга</p>
-                <h4 style={{ fontSize: "18px", fontWeight: "600", margin: 0 }}>
-                  {appoint.servise?.title}
-                </h4>
-              </div>
-              <div>
-                <p className="p-ied">Мастер</p>
-                <p className="p-ed">{appoint.master?.name}</p>
-              </div>
-              <div>
-                <p className="p-ied">Дата и время</p>
-                <p className="p-ed">{appoint.data}</p>
-              </div>
-              <div>
-                <p className="p-ied">Пользователь</p>
-                <p className="p-ed">{appoint.user.name}</p>
-              </div>
-            </div>
-          ),
-      )}
-    </div>
+      {!userId && <p>{t("main.no_appointments")}</p>}
+      {["подтверждено", "отменено"].map((status) => (
+        <Group key={status}>
+          <h3>
+            {status === "подтверждено"
+              ? "Подтверждённые услуги"
+              : "Отменённые услуги"}
+          </h3>
+          {appoints
+            .filter((appoint) => appoint.status === status)
+            .map((appoint) => (
+              <AppointmentCard key={appoint._id}>
+                <div>
+                  <small>Услуга</small>
+                  <strong>{appoint.servise?.title}</strong>
+                </div>
+                <div>
+                  <small>Мастер</small>
+                  {appoint.master?.name}
+                </div>
+                <div>
+                  <small>Дата и время</small>
+                  {appoint.data}
+                </div>
+                <div>
+                  <small>Пользователь</small>
+                  {appoint.user.name}
+                </div>
+                {status === "подтверждено" && (
+                  <Button
+                    $variant="danger"
+                    $small
+                    onClick={() => UpdStat(appoint._id)}
+                  >
+                    Отменить
+                  </Button>
+                )}
+              </AppointmentCard>
+            ))}
+        </Group>
+      ))}
+    </>
   );
 };
+
 export default Appoint;

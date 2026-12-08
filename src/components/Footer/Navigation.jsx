@@ -1,42 +1,32 @@
-import "../Footer/footer.css";
-import "../../index.css";
+import { Link } from "react-router-dom";
+import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { Row } from "../ui";
+
+const FooterNav = styled(Row)`
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+  small {
+    color: var(--muted);
+  }
+  strong {
+    font: 400 1.35rem ${({ theme }) => theme.fonts.title};
+  }
+`;
 
 const Navigation = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   return (
-    <div className="footer-with-line">
-      <hr className="line-footer" />
-      <div className="footer-with-nav">
-        <p className="logo">annetka.hair</p>
-        <ul className="navigation2">
-          <li>
-            <a className="navigation-item" href="!#">
-              {t("header.services")}
-            </a>
-          </li>
-          <li>
-            <a className="navigation-item" href="">
-              {t("header.masters")}
-            </a>
-          </li>
-          <li>
-            <a className="navigation-item" href="">
-              {t("header.reviews")}
-            </a>
-          </li>
-          <li>
-            <a className="navigation-item" href="">
-              {t("footer.works")}
-            </a>
-          </li>
-        </ul>
-        <div className="copyright">
-          <p className="year">2014-2022</p>
-          <p className="year">{t("footer.privacy")}</p>
-        </div>
-      </div>
-    </div>
+    <FooterNav $between>
+      <strong>annetka.hair</strong>
+      <Row as="nav" $compact>
+        <Link to="/#favor">{t("header.services")}</Link>
+        <Link to="/#master">{t("header.masters")}</Link>
+        <Link to="/#reviews">{t("header.reviews")}</Link>
+        <Link to="/#works">{t("footer.works")}</Link>
+      </Row>
+      <small>2014–2022 · {t("footer.privacy")}</small>
+    </FooterNav>
   );
 };
 

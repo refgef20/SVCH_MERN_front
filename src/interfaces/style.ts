@@ -1,5 +1,9 @@
 export interface ITheme {
+  sizes: { title: string; body: string; small: string };
+  space: { small: string; medium: string; large: string; gutter: string };
   colors: {
+    muted: string;
+    highlight: string;
     accent: string;
     accentShadow: string;
     brandOzon: string;

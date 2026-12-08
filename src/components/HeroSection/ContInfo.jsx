@@ -1,15 +1,23 @@
-import "./heroSection.css";
-import "../../index.css";
-import React, { Component } from "react";
+import styled from "styled-components";
 import { useTranslation } from "react-i18next";
+import { media } from "../../styles/media";
+
+const Address = styled.p`
+  position: absolute;
+  bottom: 2rem;
+  max-width: 38%;
+  font-size: ${({ theme }) => theme.sizes.small};
+  color: var(--muted);
+  ${media.mobile} {
+    position: static;
+    max-width: 100%;
+    margin-top: 2rem;
+  }
+`;
 
 const ContInfo = () => {
-  const { t, i18n } = useTranslation();
-  return (
-    <div className="phone-address">
-      <p className="address">{t("header.address")}</p>
-    </div>
-  );
+  const { t } = useTranslation();
+  return <Address>{t("header.address")}</Address>;
 };
 
 export default ContInfo;

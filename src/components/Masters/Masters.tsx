@@ -1,146 +1,154 @@
-import "./masters.css";
-import "../../index.css";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AppDispatch, RootState } from "../../store";
-import { useDispatch, useSelector } from "react-redux";
+import styled from "styled-components";
 import axios from "axios";
 import { Master } from "./IMaster";
+import { Section, Title, Button, Row, Grid } from "../ui";
+import Dialog from "../Dialog";
+import back from "../../assets/images/left.svg";
+import next from "../../assets/images/right.svg";
+
+const MasterCard = styled.button`
+  min-width: 0;
+  text-align: left;
+  align-self: start;
+  img {
+    aspect-ratio: 4/5;
+    width: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+    border-radius: 10px;
+    transition: opacity 0.2s;
+  }
+  &:hover img {
+    opacity: 0.85;
+  }
+  strong {
+    display: block;
+    font-size: 1.35rem;
+    margin-top: 1rem;
+  }
+  span {
+    display: block;
+    color: var(--muted);
+  }
+  span:last-child {
+    color: var(--highlight);
+  }
+`;
+
+const Details = styled.div`
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  img {
+    width: 100%;
+    max-height: 38vh;
+    object-fit: cover;
+    object-position: center 25%;
+  }
+`;
+
+const Arrows = styled(Row)`
+  margin-bottom: ${({ theme }) => theme.space.medium};
+  button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  button:hover:not(:disabled) {
+    transform: scale(1.08);
+  }
+`;
 
 const Masters = () => {
   const { t, i18n } = useTranslation();
-  const [masters, setMaster] = useState([]);
+  const [masters, setMaster] = useState<Master[]>([]);
   const [selMaster, setSelmaster] = useState<Master>();
   const limit = 3;
   const [mastersGet, setMast] = useState<Master[]>([]);
-  const [page, setPage] = useState<number>(1);
+  const [page, setPage] = useState(1);
+  const [unavailable, setUnavailable] = useState(false);
+  const totalPages = Math.ceil(masters.length / limit) || 1;
+
   useEffect(() => {
-    async function fetchMasters(page: number, limit: number) {
-      const masters = await axios.get(
-        `  http://localhost:5001/api/master?page=${page}&limit=${limit}`,
-      );
-      setMast(masters.data);
+    let active = true;
+    async function fetchMasters() {
+      try {
+        const [items, all] = await Promise.all([
+          axios.get(
+            `http://localhost:5001/api/master?page=${page}&limit=${limit}`,
+          ),
+          axios.get("http://localhost:5001/api/master"),
+        ]);
+        if (active) {
+          setMast(items.data);
+          setMaster(all.data);
+          setUnavailable(false);
+        }
+      } catch {
+        if (active) setUnavailable(true);
+      }
     }
-    fetchMasters(page, limit);
-    async function MastersAll() {
-      const mastersG = await axios.get(`http://localhost:5001/api/master`);
-      setMaster(mastersG.data);
-    }
-    MastersAll();
-    console.log(masters[0]);
-    console.log(mastersGet[0]);
+    fetchMasters();
+    return () => {
+      active = false;
+    };
   }, [page]);
 
   return (
-    <section id="master" className="container-ourMaster">
-      <div className="our-master">
-        <img
-          src="src/assets/images/left.svg"
-          alt="Назад"
-          className="arrow-left"
-          style={{ cursor: "pointer" }}
-          onClick={() => {
-            const totalPages = Math.ceil(masters.length / limit) || 1;
-
-            if (page <= 1) {
-              setPage(totalPages);
-            } else {
-              setPage(page - 1);
-            }
-          }}
-        />
-        <div className="master">
-          <p className="tittle-master">{t("main.masters_title")}</p>
-          <div className="cards-masters" id="masters-container">
-            {mastersGet.map((master) => (
-              <div
-                onClick={() => {
-                  setSelmaster(master);
-                }}
-                key={master._id}
-                className="card"
-              >
-                <img src={master.photo} alt="" />
-                <div className="container-review-master">
-                  <div className="review-master">
-                    <div className="name-and-who">
-                      <p className="name">{master.name}</p>
-                      <div className="who">
-                        <p className="item-who">{master.specialization}</p>
-                        <p className="item-who">
-                          Опыт работы: {master.expirience}
-                        </p>
-
-                        <p
-                          className="item-who"
-                          style={{
-                            marginTop: "5px",
-                            color: "#930270",
-                            fontWeight: "bold",
-                          }}
-                        >
-                          {master.phone}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="slider-dots"></div>
-        </div>
-        <img
-          src="src\assets\images\right.svg"
-          alt="Вперед"
-          className="arrow-right"
-          style={{ cursor: "pointer" }}
-          onClick={() => {
-            const totalPages = Math.ceil(masters.length / limit) || 1;
-
-            if (page >= totalPages) {
-              setPage(1);
-            } else {
-              setPage(page + 1);
-            }
-          }}
-        />
-      </div>
+    <Section id="master">
+      <Row $between $compact>
+        <Title>{t("main.masters_title")}</Title>
+        <Arrows $compact>
+          <button
+            disabled={totalPages === 1}
+            onClick={() => setPage(page === 1 ? totalPages : page - 1)}
+          >
+            <img src={back} alt={t("catalog.prev_btn")} />
+          </button>
+          <button
+            disabled={totalPages === 1}
+            onClick={() => setPage(page === totalPages ? 1 : page + 1)}
+          >
+            <img src={next} alt={t("catalog.next_btn")} />
+          </button>
+        </Arrows>
+      </Row>
+      {unavailable && <p role="status">{t("main.unavailable")}</p>}
+      <Grid id="masters-container">
+        {mastersGet.map((master) => (
+          <MasterCard key={master._id} onClick={() => setSelmaster(master)}>
+            <img src={master.photo} alt="" />
+            <strong>{master.name}</strong>
+            <span>{master.specialization}</span>
+            <span>
+              {i18n.language === "ru" ? "Опыт работы" : "Experience"}:{" "}
+              {master.expirience}
+            </span>
+            <span>{master.phone}</span>
+          </MasterCard>
+        ))}
+      </Grid>
       {selMaster && (
-        <div className="modal-overlay" onClick={() => setSelmaster(undefined)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <button
-              className="modal-close-btn"
+        <Dialog title={selMaster.name} onClose={() => setSelmaster(undefined)}>
+          <Details>
+            <img src={selMaster.photo} alt={selMaster.name} />
+            <Row $between>
+              <strong>{selMaster.specialization}</strong>★ {selMaster.rating}
+            </Row>
+            <p>{selMaster.description}</p>
+            <Button
+              as="a"
+              $variant="accent"
+              href="#favor"
               onClick={() => setSelmaster(undefined)}
             >
-              ✕
-            </button>
-
-            <img
-              src={selMaster.photo}
-              alt={selMaster.name}
-              className="modal-master-photo"
-            />
-
-            <div className="modal-master-info">
-              <div className="modal-header-row">
-                <h3 className="modal-name">{selMaster.name}</h3>
-                <span className="modal-rating">★ {selMaster.rating}</span>
-              </div>
-
-              <p className="modal-qualification">{selMaster.description}</p>
-              <p className="modal-category">{selMaster.specialization}</p>
-
-              <div className="modal-footer">
-                <button className="modal-book-btn">
-                  {i18n.language == "ru" ? "Записаться" : "Sign up"}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+              {t("main.write_btn")}
+            </Button>
+          </Details>
+        </Dialog>
       )}
-    </section>
+    </Section>
   );
 };
 

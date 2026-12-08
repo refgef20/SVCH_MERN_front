@@ -1,18 +1,12 @@
-import "../Footer/footer.css";
-import "../../index.css";
-import React, { Component } from "react";
+import { Section } from "../ui";
 import MenuCard from "./MenuCard";
 import Navigation from "./Navigation";
 
-const Footer = () => {
-  return (
-    <footer>
-      <div className="container-for-footer">
-        <MenuCard />
-        <Navigation />
-      </div>
-    </footer>
-  );
-};
+const Footer = () => (
+  <Section as="footer" $alternate>
+    <MenuCard />
+    <Navigation />
+  </Section>
+);
 
 export default Footer;

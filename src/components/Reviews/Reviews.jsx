@@ -1,22 +1,25 @@
-import "../Reviews/reviews.css";
-import "../../index.css";
 import { useTranslation } from "react-i18next";
+import { Section, Title, Grid } from "../ui";
+import review1 from "../../assets/images/review1.jpg";
+import review2 from "../../assets/images/review2.jpg";
+import review3 from "../../assets/images/review3.jpg";
 
 const Reviews = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   return (
-    <section className="container-for-review">
-      <div className="review-clients">
-        <div className="container-for-review-with-title">
-          <p className="tittle-review">{t("main.clients_feedback")}</p>
-          <div className="container-cards-review">
-            <img src="src\assets\images\review1.jpg" alt="" />
-            <img src="src\assets\images\review2.jpg" alt="" />
-            <img src="src\assets\images\review3.jpg" alt="" />
-          </div>
-        </div>
-      </div>
-    </section>
+    <Section id="reviews" $alternate>
+      <Title>{t("main.clients_feedback")}</Title>
+      <Grid>
+        {[review1, review2, review3].map((photo, index) => (
+          <img
+            key={photo}
+            src={photo}
+            alt={`${t("header.reviews")} ${index + 1}`}
+            loading="lazy"
+          />
+        ))}
+      </Grid>
+    </Section>
   );
 };
 

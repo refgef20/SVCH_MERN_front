@@ -1,20 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Header from "./components/Header/header.tsx";
 import Footer from "./components/Footer/Footer.jsx";
 import HomePage from "./Pages/Home.jsx";
 import Error from "./Pages/Error.js";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
-import CssBaseline from "@mui/material/CssBaseline";
-import GlodStyles from "./styles/GlobalStyles.js";
+import { ThemeProvider } from "styled-components";
+import { darkTheme, lightTheme } from "./styles/theme.js";
+import GlobalStyles from "./styles/GlobalStyles.js";
 import AppoinOrders from "./Pages/Appoints&Order.tsx";
-import { useTranslation } from "react-i18next";
-
-const theme = createTheme({
-  typography: {
-    fontFamily: '"Vera Humana","Circe", sans-serif',
-  },
-});
+import work1 from "./assets/images/work1.jpg";
+import work2 from "./assets/images/work2.jpg";
+import work3 from "./assets/images/work3.jpg";
+import work4 from "./assets/images/work4.jpg";
+import work5 from "./assets/images/work5.jpg";
+import work6 from "./assets/images/work6.png";
 
 export interface FavorItem {
   favor: string;
@@ -56,20 +55,29 @@ const favors: FavorItem[] = [
 ];
 
 const works: WorkItem[] = [
-  { photo: "src/assets/images/work1.jpg" },
-  { photo: "src/assets/images/work2.jpg" },
-  { photo: "src/assets/images/work3.jpg" },
-  { photo: "src/assets/images/work4.jpg" },
-  { photo: "src/assets/images/work5.jpg" },
-  { photo: "src/assets/images/work6.png" },
+  { photo: work1 },
+  { photo: work2 },
+  { photo: work3 },
+  { photo: work4 },
+  { photo: work5 },
+  { photo: work6 },
 ];
 
 function App() {
+  const [dark, setDark] = useState(
+    () => localStorage.getItem("theme") !== "light",
+  );
+  const theme = dark ? darkTheme : lightTheme;
+
+  useEffect(() => {
+    localStorage.setItem("theme", theme.type);
+  }, [theme]);
+
   return (
     <ThemeProvider theme={theme}>
       <BrowserRouter>
-        <GlodStyles />
-        <Header />
+        <GlobalStyles />
+        <Header toggleTheme={() => setDark((prev) => !prev)} />
         <main>
           <Routes>
             <Route

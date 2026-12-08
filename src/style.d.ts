@@ -1,9 +1,8 @@
 import "styled-components";
-import { ITheme } from "interfaces/styled";
-import { ThemeEnum } from "./styles/theme";
+import type { ITheme } from "./interfaces/style";
 
 declare module "styled-components" {
   export interface DefaultTheme extends ITheme {
-    type: ThemeEnum;
+    type: "light" | "dark";
   }
 }

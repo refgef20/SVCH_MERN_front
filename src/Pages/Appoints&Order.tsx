@@ -1,21 +1,13 @@
-import axios from "axios";
 import Appoint from "../components/App&Orders/Apponts";
-import "../components/App&Orders/app&ord.css";
+import { Section, Title } from "../components/ui";
 
 const AppoinOrders = () => {
   return (
-    <div
-      style={{
-        padding: "40px 20px",
-        maxWidth: "1200px",
-        margin: "0 auto",
-        color: "#fff",
-      }}
-    >
-      <h2>Мои записи</h2>
-
+    <Section $alternate>
+      <Title>Мои записи</Title>
       <Appoint />
-    </div>
+    </Section>
   );
 };
+
 export default AppoinOrders;

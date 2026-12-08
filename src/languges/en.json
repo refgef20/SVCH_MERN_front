@@ -1,6 +1,9 @@
 {
   "header": {
-    "services": "Favors",
+    "light": "Switch to light theme",
+    "dark": "Switch to dark theme",
+    "menu": "Menu",
+    "services": "Services",
     "masters": "Masters",
     "reviews": "Reviews",
     "main": "Main",
@@ -54,6 +57,11 @@
     "agreement_modal_close": "Agree & Close"
   },
   "main": {
+    "unavailable": "Service temporarily unavailable",
+    "close": "Close",
+    "select_category": "Choose a service category",
+    "no_services": "No services in this category yet",
+    "no_appointments": "No appointments yet",
     "premium_salon": "Premium Class Beauty Salon",
     "annetka_mission": "Annetka Hair is an exclusive premium class beauty salon, whose main mission is to give you beautiful hair",
     "write_btn": "Book Now",
@@ -68,7 +76,7 @@
     "care": "care",
     "desc_care": "Restorative treatments for hair health and beauty.",
     "masters_title": "masters",
-    "sign": "Sign in",
+    "sign": "Book now",
     "clients_feedback": "Client Reviews",
     "our_works": "Our Works",
     "instagram_more": "- More works on our instagram",
