@@ -6,7 +6,7 @@ import HomePage from "./Pages/Home.jsx";
 import Error from "./Pages/Error.js";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
-
+import GlodStyles from "./styles/GlobalStyles.js";
 import AppoinOrders from "./Pages/Appoints&Order.tsx";
 import { useTranslation } from "react-i18next";
 
@@ -68,6 +68,7 @@ function App() {
   return (
     <ThemeProvider theme={theme}>
       <BrowserRouter>
+        <GlodStyles />
         <Header />
         <main>
           <Routes>
