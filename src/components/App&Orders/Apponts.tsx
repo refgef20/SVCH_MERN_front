@@ -5,6 +5,7 @@ import { AppDispatch, RootState } from "../../store";
 import { useEffect } from "react";
 import "./app&ord.css";
 import axios from "axios";
+import { Button } from "../ui";
 
 const Appoint = () => {
   const dispatch = useDispatch();
@@ -75,15 +76,14 @@ const Appoint = () => {
   }
   return (
     <div className="section-block" style={{ marginBottom: "40px" }}>
-      <button
-        className="btn-cancel order-card-value"
-        style={{ maxWidth: 180, margin: 20 }}
+      <Button
+        variant="pill"
         onClick={() => {
           SortData();
         }}
       >
         Сортировать по дате
-      </button>
+      </Button>
       <h3 className="h3-zap">Подтверждённые услуги</h3>
 
       {appoints.map(
@@ -109,16 +109,16 @@ const Appoint = () => {
                 <p className="p-ed">{appoint.user.name}</p>
               </div>
               <div>
-                <button
+                <Button
+                  variant="outline"
                   onClick={() => {
                     const id = appoint._id;
                     console.log(id);
                     UpdStat(id);
                   }}
-                  className="btn-cancel"
                 >
                   Отменить
-                </button>
+                </Button>
               </div>
             </div>
           ),

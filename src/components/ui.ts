@@ -1,6 +1,10 @@
 import styled, { css } from "styled-components";
 
-export const Button = styled.button`
+interface ButtonProps {
+  variant: string;
+}
+
+export const Button = styled.button<ButtonProps>`
   background-color: transparent;
   border: 1px solid var(--color-white);
   color: var(--color-white);
@@ -36,6 +40,7 @@ export const Button = styled.button`
     css`
       border: 1px solid var(--color-border-haircut);
       border-radius: 99px;
+      margin-bottom: 30px;
     `}
 
     ${(props) =>

@@ -8,7 +8,6 @@ import {
   Typography,
   Divider,
   Chip,
-  Button,
   Link as MuiLink,
 } from "@mui/material";
 import axios from "axios";
@@ -20,6 +19,7 @@ import { Appointments } from "./IAppoints";
 import { Favor } from "./IFavor";
 import { Master } from "../Masters/IMaster";
 import { setUserId } from "../../slices/UserSlice";
+import { Button } from "../ui";
 
 export interface User {
   _id: string;
@@ -210,18 +210,7 @@ const DescFavor = () => {
             <Typography variant="body1">{service.title}</Typography>
             <Box sx={{ gap: 1, alignItems: "center" }}>
               <Button
-                component={MuiLink}
-                variant="contained"
-                sx={{
-                  fontSize: "0.75rem",
-                  bgcolor: "transparent",
-                  border: "1px solid #fff",
-                  color: "#fff",
-                  borderRadius: 2,
-                  px: 1.5,
-                  py: 0.5,
-                  "&:hover": { bgcolor: "#930270", borderColor: "#930270" },
-                }}
+                variant="accent"
                 onClick={() => {
                   setMasters([]);
                   setAppoint((prev) => ({
@@ -247,22 +236,7 @@ const DescFavor = () => {
           <Divider sx={{ borderColor: "rgba(255, 255, 255, 0.08)" }} />
         </Stack>
       ))}
-      <Button
-        component={MuiLink}
-        href="#master"
-        variant="contained"
-        sx={{
-          bgcolor: "transparent",
-          border: "1px solid #fff",
-          color: "#fff",
-          borderRadius: 2,
-          px: 3,
-          py: 1,
-          "&:hover": { bgcolor: "#930270", borderColor: "#930270" },
-        }}
-      >
-        {t("main.masters_title")}
-      </Button>
+      <Button variant="accent">{t("main.masters_title")}</Button>
       {activeSign && (
         <Box
           component="dialog"
@@ -298,10 +272,7 @@ const DescFavor = () => {
             <Typography variant="h6" sx={{ fontWeight: 600 }}>
               {t("main.sign") || "Запись на услугу"}
             </Typography>
-            <Button
-              onClick={() => setActive(false)}
-              sx={{ color: "#aaa", minWidth: "auto", p: 0, fontSize: "1.2rem" }}
-            >
+            <Button variant="" onClick={() => setActive(false)}>
               ✕
             </Button>
           </Box>
@@ -499,22 +470,7 @@ const DescFavor = () => {
                 </Typography>
               )}
             </Box>
-            <Button
-              type="submit"
-              disabled={isLoad}
-              variant="contained"
-              sx={{
-                bgcolor: "#fff",
-                color: "#000",
-                fontWeight: "bold",
-                borderRadius: 2,
-                py: 1.5,
-                mt: 2,
-                "&:hover": { bgcolor: "#e0e0e0" },
-              }}
-            >
-              Подтвердить запись
-            </Button>
+            <Button variant="">Подтвердить запись</Button>
           </Stack>
         </Box>
       )}
